@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Routines Transport</string>
+    <string name="module_description">Wear OS Data Layer transport shell for Watch Sync with GMS signature spoofing for Samsung Modes and Routines.</string>
+    <string name="spoof_success">Spoof succeeded</string>
+    <string name="spoof_failed">Spoof failed</string>
+</resources>

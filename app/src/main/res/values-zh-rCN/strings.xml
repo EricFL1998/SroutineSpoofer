@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">模式中转传输</string>
+    <string name="module_description">Watch Sync 配套 Wear OS 传输壳与 GMS 签名伪装模块。</string>
+    <string name="spoof_success">伪装成功</string>
+    <string name="spoof_failed">伪装失败</string>
+</resources>

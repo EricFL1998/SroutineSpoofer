@@ -1,0 +1,8 @@
+<resources>
+    <string-array name="android_wear_capabilities">
+        <item>capability_complication</item>
+        <item>capability_mode_mirroring_host_device</item>
+        <item>capability_host_support_watch_routine_action</item>
+        <item>capability_host_support_watch_tile</item>
+    </string-array>
+</resources>
