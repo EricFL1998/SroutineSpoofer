@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,6 +75,7 @@ class TransportActivity : ComponentActivity() {
             ),
         )
         window.isNavigationBarContrastEnforced = false
+        ModeMirrorHost.ensureStarted(this)
         SpoofFrameworkConnection.connect()
         spoofObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
@@ -104,6 +106,8 @@ class TransportActivity : ComponentActivity() {
     private fun SpoofStatusScreen() {
         val binding = SpoofFrameworkConnection.binding
         var gmsVerified by remember { mutableStateOf(TransportProvider.isGmsSpoofVerifiedThisBoot(this)) }
+        var modeStatus by remember { mutableStateOf(ModeMirrorHost.statusOf(this)) }
+        var modeCount by remember { mutableIntStateOf(ModeMirrorHost.countOf(this)) }
 
         LaunchedEffect(Unit) {
             withContext(Dispatchers.IO) {
@@ -114,11 +118,21 @@ class TransportActivity : ComponentActivity() {
         LaunchedEffect(binding, spoofRevision) {
             while (true) {
                 gmsVerified = TransportProvider.isGmsSpoofVerifiedThisBoot(this@TransportActivity)
+                modeStatus = ModeMirrorHost.statusOf(this@TransportActivity)
+                modeCount = ModeMirrorHost.countOf(this@TransportActivity)
                 delay(1500)
             }
         }
 
         val succeeded = binding != null && binding.scope.contains(GMS_PACKAGE) && gmsVerified
+        val modeSummary = when (modeStatus) {
+            ModeMirrorHost.STATUS_SENT -> stringResource(R.string.mode_sync_sent, modeCount)
+            ModeMirrorHost.STATUS_SENDING -> stringResource(R.string.mode_sync_sending)
+            ModeMirrorHost.STATUS_WAITING_WATCH -> stringResource(R.string.mode_sync_waiting_watch, modeCount)
+            ModeMirrorHost.STATUS_WAITING_SOURCE -> stringResource(R.string.mode_sync_waiting_source)
+            ModeMirrorHost.STATUS_ERROR -> stringResource(R.string.mode_sync_failed)
+            else -> null
+        }
         val scheme = MiuixTheme.colorScheme
         val dark = scheme.background.luminance() < 0.5f
         val background = if (dark) Color(0xFF111924) else Color(0xFFEFF4FB)
@@ -186,6 +200,14 @@ class TransportActivity : ComponentActivity() {
                             fontSize = 24.sp,
                             lineHeight = 30.sp,
                         )
+                        if (modeSummary != null) {
+                            Text(
+                                text = modeSummary,
+                                color = scheme.onSurfaceVariantSummary,
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                            )
+                        }
                     }
                 }
             }

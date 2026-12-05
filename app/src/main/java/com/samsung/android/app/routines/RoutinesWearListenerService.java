@@ -20,6 +20,12 @@ public final class RoutinesWearListenerService extends WearableListenerService {
     private static final Uri WATCH_SYNC_URI = Uri.parse("content://io.github.ericfl1998.watchsync.state");
 
     @Override
+    public void onCreate() {
+        super.onCreate();
+        ModeMirrorHost.ensureStarted(this);
+    }
+
+    @Override
     public void onMessageReceived(MessageEvent event) {
         byte[] data = event.getData();
         long seq = EventStore.recordMessage(this, event.getSourceNodeId(), event.getPath(), data);
@@ -33,6 +39,9 @@ public final class RoutinesWearListenerService extends WearableListenerService {
         payload.putString("path", event.getPath());
         payload.putByteArray("data", data != null ? data.clone() : new byte[0]);
         forwardToWatchSync("message", payload);
+        if (isModeRefreshRequest(event.getPath())) {
+            ModeMirrorHost.requestSync(this, true);
+        }
     }
 
     @Override
@@ -78,6 +87,13 @@ public final class RoutinesWearListenerService extends WearableListenerService {
         payload.putString("path", info.getName());
         payload.putStringArrayList("node_ids", nodeIds);
         forwardToWatchSync("capability", payload);
+        ModeMirrorHost.requestSync(this, false);
+    }
+
+    private static boolean isModeRefreshRequest(String path) {
+        return "/mode/request/refresh-state-all".equals(path)
+            || "/mode/request/refresh-state-current".equals(path)
+            || "/mode/request/current".equals(path);
     }
 
     private void forwardToWatchSync(String type, Bundle payload) {

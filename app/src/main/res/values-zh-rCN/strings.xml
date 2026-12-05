@@ -3,4 +3,9 @@
     <string name="module_description">Watch Sync 配套 Wear OS 传输壳与 GMS 签名伪装模块。</string>
     <string name="spoof_success">伪装成功</string>
     <string name="spoof_failed">伪装失败</string>
+    <string name="mode_sync_sent">已发送模式列表 · %1$d 个</string>
+    <string name="mode_sync_sending">正在发送模式列表…</string>
+    <string name="mode_sync_waiting_watch">模式列表已就绪 · %1$d 个 · 等待手表连接</string>
+    <string name="mode_sync_waiting_source">等待 HyperModes 模式配置</string>
+    <string name="mode_sync_failed">模式列表发送失败</string>
 </resources>

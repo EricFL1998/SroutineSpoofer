@@ -41,6 +41,8 @@ public final class TransportProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
+        Context context = getContext();
+        if (context != null) ModeMirrorHost.ensureStarted(context);
         return true;
     }
 
@@ -71,6 +73,8 @@ public final class TransportProvider extends ContentProvider {
                 case "put_data_map" -> handlePutDataMap(context, arg, extras);
                 case "delete_data" -> handleDeleteData(context, arg, extras);
                 case "send_message" -> handleSendMessage(context, arg, extras);
+                case "sync_modes" -> handleSyncModes(context);
+                case "mode_status" -> handleModeStatus(context);
                 case "poll_events" -> handlePollEvents(extras);
                 case "clear_events" -> {
                     EventStore.clear();
@@ -267,6 +271,22 @@ public final class TransportProvider extends ContentProvider {
         Bundle result = new Bundle();
         result.putBoolean("ok", true);
         result.putInt("request_id", requestId != null ? requestId : -1);
+        return result;
+    }
+
+    private Bundle handleSyncModes(Context context) {
+        ModeMirrorHost.requestSync(context, true);
+        Bundle result = new Bundle();
+        result.putBoolean("ok", true);
+        return result;
+    }
+
+    private Bundle handleModeStatus(Context context) {
+        Bundle result = new Bundle();
+        result.putBoolean("ok", true);
+        result.putString("status", ModeMirrorHost.statusOf(context));
+        result.putInt("mode_count", ModeMirrorHost.countOf(context));
+        result.putLong("sent_at", ModeMirrorHost.sentAtOf(context));
         return result;
     }
 
