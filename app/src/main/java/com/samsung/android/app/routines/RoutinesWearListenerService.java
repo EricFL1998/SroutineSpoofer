@@ -73,6 +73,12 @@ public final class RoutinesWearListenerService extends WearableListenerService {
     }
 
     @Override
+    public void onPeerConnected(Node peer) {
+        super.onPeerConnected(peer);
+        ModeMirrorHost.requestSync(this, true);
+    }
+
+    @Override
     public void onCapabilityChanged(CapabilityInfo info) {
         ArrayList<String> nodeIds = new ArrayList<>();
         for (Node node : info.getNodes()) {

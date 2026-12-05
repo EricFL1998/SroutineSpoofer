@@ -5,7 +5,6 @@
     <string name="spoof_failed">Spoof failed</string>
     <string name="mode_sync_sent">Mode list sent · %1$d modes</string>
     <string name="mode_sync_sending">Sending mode list…</string>
-    <string name="mode_sync_waiting_watch">Mode list ready · %1$d modes · waiting for watch</string>
     <string name="mode_sync_waiting_source">Waiting for HyperModes mode configuration</string>
     <string name="mode_sync_failed">Mode list send failed</string>
 </resources>

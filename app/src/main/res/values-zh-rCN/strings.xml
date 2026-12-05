@@ -5,7 +5,6 @@
     <string name="spoof_failed">伪装失败</string>
     <string name="mode_sync_sent">已发送模式列表 · %1$d 个</string>
     <string name="mode_sync_sending">正在发送模式列表…</string>
-    <string name="mode_sync_waiting_watch">模式列表已就绪 · %1$d 个 · 等待手表连接</string>
     <string name="mode_sync_waiting_source">等待 HyperModes 模式配置</string>
     <string name="mode_sync_failed">模式列表发送失败</string>
 </resources>

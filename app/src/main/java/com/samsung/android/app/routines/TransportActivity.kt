@@ -94,6 +94,7 @@ class TransportActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         SpoofFrameworkConnection.refreshScope()
+        ModeMirrorHost.requestSync(this, true)
         spoofRevision++
     }
 
@@ -128,7 +129,6 @@ class TransportActivity : ComponentActivity() {
         val modeSummary = when (modeStatus) {
             ModeMirrorHost.STATUS_SENT -> stringResource(R.string.mode_sync_sent, modeCount)
             ModeMirrorHost.STATUS_SENDING -> stringResource(R.string.mode_sync_sending)
-            ModeMirrorHost.STATUS_WAITING_WATCH -> stringResource(R.string.mode_sync_waiting_watch, modeCount)
             ModeMirrorHost.STATUS_WAITING_SOURCE -> stringResource(R.string.mode_sync_waiting_source)
             ModeMirrorHost.STATUS_ERROR -> stringResource(R.string.mode_sync_failed)
             else -> null

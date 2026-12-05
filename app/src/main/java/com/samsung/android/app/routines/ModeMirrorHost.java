@@ -14,6 +14,7 @@ import com.google.android.gms.tasks.Tasks;
 import com.google.android.gms.wearable.CapabilityClient;
 import com.google.android.gms.wearable.DataClient;
 import com.google.android.gms.wearable.Node;
+import com.google.android.gms.wearable.NodeClient;
 import com.google.android.gms.wearable.PutDataRequest;
 import com.google.android.gms.wearable.Wearable;
 
@@ -35,6 +36,7 @@ final class ModeMirrorHost {
     private static final String COUNT_KEY = "count";
     private static final String SENT_AT_KEY = "sent_at";
     private static final String FINGERPRINT_KEY = "fingerprint";
+    private static final String CONNECTED_KEY = "connected_nodes";
     private static final long TIMEOUT_SECONDS = 15L;
 
     static final String PATH_MIRROR_STATE = "/mode/settings/mirror-state";
@@ -44,7 +46,6 @@ final class ModeMirrorHost {
     static final String STATUS_IDLE = "idle";
     static final String STATUS_SENDING = "sending";
     static final String STATUS_SENT = "sent";
-    static final String STATUS_WAITING_WATCH = "waiting_watch";
     static final String STATUS_WAITING_SOURCE = "waiting_source";
     static final String STATUS_ERROR = "error";
 
@@ -98,6 +99,10 @@ final class ModeMirrorHost {
 
     static long sentAtOf(Context context) {
         return prefs(context).getLong(SENT_AT_KEY, 0L);
+    }
+
+    static int connectedNodeCountOf(Context context) {
+        return prefs(context).getInt(CONNECTED_KEY, 0);
     }
 
     private static SharedPreferences prefs(Context context) {
@@ -164,25 +169,28 @@ final class ModeMirrorHost {
         } else {
             deleteData(PATH_MODE_CURRENT);
         }
-        String status = watchConnected() ? STATUS_SENT : STATUS_WAITING_WATCH;
         state.edit()
             .putString(FINGERPRINT_KEY, catalog.fingerprint())
-            .putString(STATUS_KEY, status)
+            .putString(STATUS_KEY, STATUS_SENT)
             .putInt(COUNT_KEY, catalog.modeCount())
             .putLong(SENT_AT_KEY, System.currentTimeMillis())
             .apply();
-        Log.i(TAG, "mode catalog sent: modes=" + catalog.modeCount() + " status=" + status);
+        int connectedNodes = connectedNodeCount();
+        state.edit().putInt(CONNECTED_KEY, connectedNodes).apply();
+        Log.i(TAG, "mode catalog sent: modes=" + catalog.modeCount()
+            + " connected_nodes=" + connectedNodes);
     }
 
-    private boolean watchConnected() {
+    private int connectedNodeCount() {
         try {
+            NodeClient client = Wearable.getNodeClient(context);
+            Tasks.await(client.getLocalNode(), TIMEOUT_SECONDS, TimeUnit.SECONDS);
             List<Node> nodes = Tasks.await(
-                Wearable.getNodeClient(context).getConnectedNodes(),
-                TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            return nodes != null && !nodes.isEmpty();
+                client.getConnectedNodes(), TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            return nodes == null ? 0 : nodes.size();
         } catch (Exception e) {
             Log.w(TAG, "Unable to query connected watch nodes", e);
-            return false;
+            return -1;
         }
     }
 

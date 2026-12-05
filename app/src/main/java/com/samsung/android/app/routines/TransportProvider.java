@@ -286,6 +286,7 @@ public final class TransportProvider extends ContentProvider {
         result.putBoolean("ok", true);
         result.putString("status", ModeMirrorHost.statusOf(context));
         result.putInt("mode_count", ModeMirrorHost.countOf(context));
+        result.putInt("connected_nodes", ModeMirrorHost.connectedNodeCountOf(context));
         result.putLong("sent_at", ModeMirrorHost.sentAtOf(context));
         return result;
     }
