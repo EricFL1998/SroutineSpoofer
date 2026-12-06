@@ -21,7 +21,9 @@ final class ModeCatalog {
     static final String MODES_KEY = "pixel_routines_full_config";
 
     private static final long SLEEP_MODE_ID = 100L;
+    private static final long THEATER_MODE_ID = 105L;
     private static final int BED_ICON = 24;
+    private static final int THEATER_ICON = 226;
     private static final int CUSTOM_MODE_ICON = 229;
     private static final int MAX_CONFIG_LENGTH = 512 * 1024;
 
@@ -46,7 +48,8 @@ final class ModeCatalog {
             String sourceId = mode.getString("id");
             String name = mode.optString("name", sourceId);
             boolean sleep = "bedtime".equals(sourceId) && "BEDTIME".equals(mode.optString("type"));
-            long id = sleep ? SLEEP_MODE_ID : stableId("mode", sourceId);
+            boolean theater = "cinema".equals(sourceId);
+            long id = sleep ? SLEEP_MODE_ID : theater ? THEATER_MODE_ID : stableId("mode", sourceId);
             if (!ids.add(id)) throw new JSONException("Duplicate watch mode ID");
             String watchId = Long.toString(id);
             if (firstWatchId == null) firstWatchId = watchId;
@@ -54,7 +57,7 @@ final class ModeCatalog {
                 .put("id", watchId)
                 .put("display_name", name)
                 .put("is_not_set", false)
-                .put("icon_id", sleep ? BED_ICON : CUSTOM_MODE_ICON)
+                .put("icon_id", sleep ? BED_ICON : theater ? THEATER_ICON : CUSTOM_MODE_ICON)
                 .put("icon_layout_color", 0)
                 .put("watch_action_groups", new JSONArray())
                 .put("watch_actions", new JSONArray())
