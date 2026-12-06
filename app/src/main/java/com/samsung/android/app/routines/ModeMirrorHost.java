@@ -156,7 +156,9 @@ final class ModeMirrorHost {
 
         ModeCatalog.Catalog catalog = ModeCatalog.encode(raw, System.currentTimeMillis());
         String previous = state.getString(FINGERPRINT_KEY, null);
-        if (!force && catalog.fingerprint().equals(previous)
+        if (!force && capabilitiesPublished
+            && state.getInt(CONNECTED_KEY, 0) > 0
+            && catalog.fingerprint().equals(previous)
             && STATUS_SENT.equals(state.getString(STATUS_KEY, ""))) {
             return;
         }

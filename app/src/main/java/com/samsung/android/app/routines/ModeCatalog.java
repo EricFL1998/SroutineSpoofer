@@ -64,12 +64,13 @@ final class ModeCatalog {
                 .put("phone_conditions", new JSONArray()));
             if (sourceId.equals(selectedId)) {
                 long changedAt = config.optLong("activeModeChangedAt", 0L);
+                long toggleTime = changedAt > 0L ? changedAt : now;
                 current = new JSONObject()
                     .put("id", watchId)
                     .put("is_running", activeId != null)
                     .put("description", "")
                     .put("timestamp", now)
-                    .put("toggle_time", changedAt);
+                    .put("toggle_time", toggleTime);
             }
         }
         if (current == null && firstWatchId != null) {
