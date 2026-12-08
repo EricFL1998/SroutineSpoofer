@@ -33,6 +33,11 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class GmsIdentityHook extends XposedModule {
     private static final String TAG = "RoutinesSpoof";
     private static final String GMS_PACKAGE = "com.google.android.gms";
+    // The wearable data layer and the app key handshake live in these processes, not in GMS.
+    private static final java.util.Set<String> HOOK_PACKAGES = java.util.Set.of(
+        GMS_PACKAGE,
+        "com.google.android.wearable.app.cn",
+        "com.google.android.wearable.app");
     private static final String TARGET_PACKAGE = "com.samsung.android.app.routines";
     private static final String EXPECTED_SHA1 = "9ca5170f381919dfe0446fcdab18b19a143b3163";
     private static final Uri TRANSPORT_URI = Uri.parse("content://com.samsung.android.app.routines.transport");
@@ -80,7 +85,7 @@ public final class GmsIdentityHook extends XposedModule {
     @Override
     public void onPackageReady(PackageReadyParam param) {
         if (!param.isFirstPackage()) return;
-        if (!GMS_PACKAGE.equals(param.getPackageName())) return;
+        if (!HOOK_PACKAGES.contains(param.getPackageName())) return;
         if (!initSamsungCert()) return;
 
         ClassLoader loader = param.getClassLoader();
@@ -98,7 +103,7 @@ public final class GmsIdentityHook extends XposedModule {
             hook(create).intercept(chain -> {
                 Object result = chain.proceed();
                 Object arg = chain.getArg(0);
-                if (arg instanceof Application app && GMS_PACKAGE.equals(app.getPackageName())) {
+                if (arg instanceof Application app && HOOK_PACKAGES.contains(app.getPackageName())) {
                     gmsContext = app.getApplicationContext();
                     if (selfCheckScheduled.compareAndSet(false, true)) {
                         ForkJoinPool.commonPool().execute(() -> verifyAndReport(app.getApplicationContext(), "startup"));

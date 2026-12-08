@@ -37,6 +37,8 @@ public final class TransportProvider extends ContentProvider {
     static final String SPOOF_PREFS = "spoof_state";
     static final String EXPECTED_SHA1 = "9ca5170f381919dfe0446fcdab18b19a143b3163";
     private static final String GMS_PACKAGE = "com.google.android.gms";
+    private static final java.util.Set<String> WEAR_PACKAGES = java.util.Set.of(
+        "com.google.android.wearable.app.cn", "com.google.android.wearable.app");
     private static final long TIMEOUT_SECONDS = 15L;
 
     @Override
@@ -106,7 +108,7 @@ public final class TransportProvider extends ContentProvider {
         String[] pkgs = context.getPackageManager().getPackagesForUid(uid);
         if (pkgs != null) {
             for (String pkg : pkgs) {
-                if (GMS_PACKAGE.equals(pkg)) return;
+                if (GMS_PACKAGE.equals(pkg) || WEAR_PACKAGES.contains(pkg)) return;
             }
         }
         throw new SecurityException("Unauthorized spoof reporter uid=" + uid);
